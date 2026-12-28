@@ -21,6 +21,8 @@ from db import (
     get_engine,
     get_filter_options,
     get_time_bounds,
+    query_scalar,
+    query_df
 )
 
 st.set_page_config(
