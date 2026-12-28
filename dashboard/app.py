@@ -1,5 +1,14 @@
 from __future__ import annotations
+from sqlalchemy import text
+def query_df(sql, params=None):
+    engine = get_engine()
 
+    with engine.connect() as connection:
+        return pd.read_sql_query(
+            text(sql),
+            connection,
+            params=params or {}
+        )
 from datetime import date, timedelta
 import math
 
