@@ -8,12 +8,10 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from dashboard.db import (
+from db import (
     get_engine,
     get_filter_options,
     get_time_bounds,
-    query_df,
-    query_scalar,
 )
 
 st.set_page_config(
