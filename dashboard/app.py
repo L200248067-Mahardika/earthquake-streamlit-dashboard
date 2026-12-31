@@ -21,8 +21,6 @@ from db import (
     get_engine,
     get_filter_options,
     get_time_bounds,
-    query_scalar,
-    query_df
 )
 
 st.set_page_config(
@@ -225,19 +223,32 @@ with st.sidebar:
 
     min_date = bounds["min_date"]
     max_date = bounds["max_date"]
-    date_value = (min_date, max_date) if min_date != max_date else min_date
-    selected_dates = st.date_input(
-        "UTC date window",
-        value=date_value,
+
+    # Allow calendar selection through today, even if no earthquake records
+    # exist on the selected date. Keep any future-dated database records selectable.
+    calendar_max_date = max(max_date, date.today())
+
+    st.markdown("**UTC date range**")
+    start_date = st.date_input(
+        "Start date",
+        value=min_date,
         min_value=min_date,
-        max_value=max_date,
-        help="Dates are interpreted in UTC. The end date is inclusive in the dashboard.",
+        max_value=calendar_max_date,
+        key="filter_start_date",
+        help="Choose the first date to include (UTC).",
     )
-    if isinstance(selected_dates, tuple):
-        start_date = selected_dates[0]
-        end_date = selected_dates[-1]
-    else:
-        start_date = end_date = selected_dates
+    end_date = st.date_input(
+        "End date",
+        value=max_date,
+        min_value=min_date,
+        max_value=calendar_max_date,
+        key="filter_end_date",
+        help="Choose the last date to include (UTC). This date is inclusive.",
+    )
+
+    if start_date > end_date:
+        st.warning("Start date is later than end date. The selected dates have been swapped.")
+        start_date, end_date = end_date, start_date
 
     hours = st.slider("UTC hour range", 0, 23, (0, 23))
 
